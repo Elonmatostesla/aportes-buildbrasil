@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Safira AI | Aportes Externos</title>
+<style>
+  :root {
+    --bg: #0f1117; --surface: #1a1d27; --surface2: #222535; --border: #2e3247;
+    --accent: #6c63ff; --accent2: #9d97ff; --text: #e8eaf0; --text2: #8b90a7;
+    --text3: #555b72; --green: #22c55e; --yellow: #f59e0b; --red: #ef4444;
+    --radius: 10px; --radius-sm: 6px; --font: 'Inter', -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; min-height: 100vh; display: flex; flex-direction: column; }
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; align-items: center; gap: 12px; }
+  .logo { width: 32px; height: 32px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  header h1 { font-size: 15px; font-weight: 600; }
+  header span { color: var(--text2); font-size: 13px; margin-left: auto; }
+  .layout { display: flex; flex: 1; max-width: 1200px; margin: 0 auto; width: 100%; gap: 24px; padding: 24px; }
+  .form-panel { flex: 1; display: flex; flex-direction: column; gap: 16px; }
+  .section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .section-header { padding: 12px 16px; background: var(--surface2); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text2); }
+  .section-header .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .section-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; color: var(--text2); font-weight: 500; }
+  .field input, .field select, .field textarea { background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius-sm); padding: 9px 12px; font-size: 14px; font-family: var(--font); outline: none; transition: border-color 0.15s; width: 100%; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+  .field textarea { resize: vertical; min-height: 70px; }
+  .field select option { background: var(--surface2); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .tipo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .tipo-btn { background: var(--bg); border: 1px solid var(--border); color: var(--text2); border-radius: var(--radius-sm); padding: 10px 8px; cursor: pointer; font-size: 12px; font-weight: 500; text-align: center; transition: all 0.15s; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .tipo-btn .icon { font-size: 18px; }
+  .tipo-btn:hover { border-color: var(--accent2); color: var(--text); }
+  .tipo-btn.active { border-color: var(--accent); background: rgba(108,99,255,0.12); color: var(--accent2); }
+  .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .cat-btn { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); color: var(--text2); border-radius: var(--radius-sm); padding: 8px 10px; cursor: pointer; font-size: 12px; font-weight: 500; transition: all 0.15s; user-select: none; }
+  .cat-btn:hover { border-color: var(--accent2); color: var(--text); }
+  .cat-btn.active { border-color: var(--accent); background: rgba(108,99,255,0.12); color: var(--accent2); }
+  .cat-btn .rb { width: 14px; height: 14px; border: 1.5px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
+  .cat-btn.active .rb { background: var(--accent); border-color: var(--accent); }
+  .cat-btn.active .rb::after { content:''; width:5px; height:5px; border-radius:50%; background:#fff; display:block; }
+  .check-btn { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); color: var(--text2); border-radius: var(--radius-sm); padding: 8px 10px; cursor: pointer; font-size: 12px; font-weight: 500; transition: all 0.15s; user-select: none; }
+  .check-btn:hover { border-color: var(--accent2); color: var(--text); }
+  .check-btn.active { border-color: var(--accent); background: rgba(108,99,255,0.10); color: var(--accent2); }
+  .check-btn .cb { width: 14px; height: 14px; border: 1.5px solid var(--border); border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; transition: all 0.15s; }
+  .check-btn.active .cb { background: var(--accent); border-color: var(--accent); }
+  .dyn-section { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .dyn-title { font-size: 12px; font-weight: 600; color: var(--text2); }
+  .calc-field { background: rgba(108,99,255,0.06); border: 1px solid rgba(108,99,255,0.2); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 13px; color: var(--accent2); font-weight: 600; }
+  .ref-field { background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.2); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 13px; color: var(--yellow); font-weight: 600; }
+
+  /* INPUT DESTAQUE — valor a preencher */
+  .input-destaque input { border-color: var(--accent); background: rgba(108,99,255,0.06); font-weight: 600; font-size: 15px; }
+  .input-destaque label { color: var(--accent2); font-weight: 700; font-size: 12px; }
+  .badge-preencher { display: inline-block; background: rgba(108,99,255,0.15); color: var(--accent2); font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 3px; margin-left: 6px; vertical-align: middle; }
+
+  /* TRAJETO ROTEIRO */
+  .trajeto-chain { display: flex; flex-direction: column; gap: 6px; }
+  .trajeto-item { display: flex; align-items: center; gap: 8px; }
+  .trajeto-item input { flex: 1; }
+  .trajeto-label { font-size: 11px; color: var(--text3); font-weight: 600; white-space: nowrap; min-width: 72px; }
+  .trajeto-arrow { color: var(--text3); font-size: 14px; }
+
+  /* ESTACIONAMENTO SLOTS */
+  .estac-slot { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: rgba(255,255,255,0.02); }
+  .estac-slot-title { font-size: 11px; font-weight: 700; color: var(--accent2); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* ROTEIRO */
+  .dia-block { border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; margin-top: 4px; }
+  .dia-header { background: var(--surface2); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; }
+  .dia-header-left { display: flex; align-items: center; gap: 10px; }
+  .dia-num { font-size: 11px; font-weight: 700; color: var(--accent2); background: rgba(108,99,255,0.15); padding: 2px 8px; border-radius: 4px; }
+  .dia-date { font-size: 13px; font-weight: 600; color: var(--text); }
+  .dia-total { font-size: 12px; font-weight: 700; color: var(--green); }
+  .dia-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .dia-cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 4px; }
+  .total-roteiro { background: rgba(34,197,94,0.06); border: 1px solid rgba(34,197,94,0.25); border-radius: var(--radius-sm); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .total-roteiro span:first-child { font-size: 13px; font-weight: 600; color: var(--text2); }
+  .total-roteiro span:last-child { font-size: 18px; font-weight: 700; color: var(--green); }
+
+  .sidebar { width: 320px; display: flex; flex-direction: column; gap: 16px; position: sticky; top: 24px; align-self: flex-start; }
+  .summary-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .summary-header { padding: 12px 16px; background: var(--surface2); border-bottom: 1px solid var(--border); font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.08em; }
+  .summary-body { padding: 14px 16px; font-size: 12px; line-height: 1.7; color: var(--text2); white-space: pre-wrap; word-break: break-word; min-height: 120px; max-height: 480px; overflow-y: auto; }
+  .summary-body.filled { color: var(--text); }
+  .status-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; font-size: 13px; color: var(--text2); display: none; }
+  .status-box.show { display: block; }
+  .status-box.success { border-color: var(--green); color: var(--green); }
+  .status-box.error { border-color: var(--red); color: var(--red); }
+  .btn-submit { background: var(--accent); color: #fff; border: none; border-radius: var(--radius-sm); padding: 12px 20px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; transition: background 0.15s; font-family: var(--font); }
+  .btn-submit:hover { background: #7c75ff; }
+  .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+  .hidden { display: none !important; }
+  .timestamp-field { font-size: 12px; color: var(--text3); padding: 8px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+  .emerg-badge { display: inline-block; background: rgba(239,68,68,0.12); border: 1px solid var(--red); color: var(--red); font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; margin-left: 6px; }
+  .hint-info { font-size: 11px; color: var(--text3); padding: 6px 10px; background: rgba(108,99,255,0.04); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+  .chevron { font-size: 11px; color: var(--text3); transition: transform 0.2s; }
+  .chevron.open { transform: rotate(180deg); }
+  .divider { height: 1px; background: var(--border); margin: 2px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">✦</div>
+  <h1>Safira AI · Aportes Externos</h1>
+  <span id="ts-display">—</span>
+</header>
+
+<div class="layout">
+  <div class="form-panel">
+
+    <!-- DADOS GERAIS -->
+    <div class="section">
+      <div class="section-header"><div class="dot"></div>Dados Gerais</div>
+      <div class="section-body">
+        <div class="row">
+          <div class="field">
+            <label>Solicitante *</label>
+            <select id="solicitante">
+              <option value="">Selecione...</option>
+              <option>Aline</option><option>Antonielle</option><option>Bruno</option>
+              <option>Danielle</option><option>Danilo</option><option>Elon</option>
+              <option>Evelyn</option><option>Jeamerson</option><option>Leandro</option>
+              <option>Mariana</option><option>William</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Região Solicitada *</label>
+            <select id="regiao">
+              <option value="">Selecione...</option>
+              <option>Centro-Oeste</option><option>Nordeste</option><option>Norte</option>
+              <option>Sudeste</option><option>Sul</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Cartão de Pagamento</label>
+          <select id="cartao">
+            <option value="">Selecione...</option>
+            <option>Cartão equipe BA | Angelo</option><option>Cartão equipe BA | Gabriel</option>
+            <option>Cartão equipe PE | Flavio</option><option>Cartão equipe SC | Alexandre</option>
+            <option>Cartão equipe SP | Antonio</option><option>Cartão equipe SP | Gabriel</option>
+            <option>Cartão equipe SP | Jonas</option><option>Cartão equipe SP | Paraná</option>
+            <option>Cartão equipe SP | Regis</option>
+            <option value="Sem cartão">Sem cartão (reembolso)</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="field"><label>Data de Uso *</label><input type="date" id="dataUso"></div>
+          <div class="field"><label>Data Solicitada (automática)</label><div class="timestamp-field" id="timestamp-box">—</div></div>
+        </div>
+        <div class="field"><label>Observações</label><textarea id="observacoes" placeholder="Informações adicionais relevantes..."></textarea></div>
+      </div>
+    </div>
+
+    <!-- TIPO -->
+    <div class="section">
+      <div class="section-header"><div class="dot"></div>Tipo de Solicitação</div>
+      <div class="section-body">
+        <div class="tipo-grid">
+          <button class="tipo-btn active" data-tipo="emergencial" onclick="setTipo('emergencial')"><span class="icon">🚨</span>Emergencial</button>
+          <button class="tipo-btn" data-tipo="simples" onclick="setTipo('simples')"><span class="icon">📋</span>Simples</button>
+          <button class="tipo-btn" data-tipo="composta" onclick="setTipo('composta')"><span class="icon">📦</span>Composta</button>
+          <button class="tipo-btn" data-tipo="roteiro" onclick="setTipo('roteiro')"><span class="icon">🗺️</span>Roteiro</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMERGENCIAL -->
+    <div class="section" id="sec-emergencial">
+      <div class="section-header"><div class="dot"></div>Solicitação Emergencial <span class="emerg-badge">URGENTE</span></div>
+      <div class="section-body">
+        <div class="field"><label>Demanda / Motivo *</label><input type="text" id="emerg-demanda" placeholder="Descreva a urgência"></div>
+        <div class="row">
+          <div class="field"><label>Valor mínimo necessário (R$) *</label><input type="number" id="emerg-valor" placeholder="0.00" step="0.01" min="0"></div>
+          <div class="field"><label>Centro de Custo</label><input type="text" id="emerg-cc" placeholder="Ex: Loja SP 01"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIMPLES -->
+    <div class="section hidden" id="sec-simples">
+      <div class="section-header"><div class="dot"></div>Categoria — Solicitação Simples</div>
+      <div class="section-body">
+        <div class="field">
+          <label>Selecione uma categoria *</label>
+          <p class="hint-info">Mais de uma categoria? Use o tipo <strong>Composta</strong>.</p>
+          <div class="cat-grid" style="margin-top:8px">
+            <div class="cat-btn" onclick="selectCat('[COMB]',this)"><div class="rb"></div>⛽ Combustível</div>
+            <div class="cat-btn" onclick="selectCat('[ESTAC]',this)"><div class="rb"></div>🅿️ Estacionamento</div>
+            <div class="cat-btn" onclick="selectCat('[ALIM]',this)"><div class="rb"></div>🍽️ Alimentação</div>
+            <div class="cat-btn" onclick="selectCat('[MAT]',this)"><div class="rb"></div>📦 Materiais</div>
+            <div class="cat-btn" onclick="selectCat('[UBER]',this)"><div class="rb"></div>🚗 Uber/Taxi</div>
+            <div class="cat-btn" onclick="selectCat('[OUTROS]',this)"><div class="rb"></div>➕ Outros</div>
+          </div>
+        </div>
+        <div id="s-blocos"></div>
+      </div>
+    </div>
+
+    <!-- COMPOSTA -->
+    <div class="section hidden" id="sec-composta">
+      <div class="section-header"><div class="dot"></div>Categorias — Solicitação Composta</div>
+      <div class="section-body">
+        <div class="field">
+          <label>Selecione as categorias *</label>
+          <div class="cat-grid">
+            <div class="check-btn" onclick="toggleCat('[COMB]',this)"><div class="cb"></div>⛽ Combustível</div>
+            <div class="check-btn" onclick="toggleCat('[ESTAC]',this)"><div class="cb"></div>🅿️ Estacionamento</div>
+            <div class="check-btn" onclick="toggleCat('[ALIM]',this)"><div class="cb"></div>🍽️ Alimentação</div>
+            <div class="check-btn" onclick="toggleCat('[MAT]',this)"><div class="cb"></div>📦 Materiais</div>
+            <div class="check-btn" onclick="toggleCat('[UBER]',this)"><div class="cb"></div>🚗 Uber/Taxi</div>
+            <div class="check-btn" onclick="toggleCat('[OUTROS]',this)"><div class="cb"></div>➕ Outros</div>
+          </div>
+        </div>
+        <div id="c-blocos"></div>
+      </div>
+    </div>
+
+    <!-- ROTEIRO -->
+    <div class="section hidden" id="sec-roteiro">
+      <div class="section-header"><div class="dot"></div>🗺️ Roteiro de Despesas</div>
+      <div class="section-body">
+        <div class="row">
+          <div class="field"><label>Data de início *</label><input type="date" id="roteiro-inicio" onchange="gerarDias()"></div>
+          <div class="field"><label>Data de fim *</label><input type="date" id="roteiro-fim" onchange="gerarDias()"></div>
+        </div>
+        <div id="roteiro-dias"></div>
+        <div class="total-roteiro hidden" id="total-roteiro-box">
+          <span>💰 Total Geral do Roteiro</span>
+          <span id="total-roteiro-val">R$ 0,00</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="summary-box">
+      <div class="summary-header">📋 Resumo da Solicitação</div>
+      <div class="summary-body" id="summary-text">Preencha o formulário para visualizar o resumo.</div>
+    </div>
+    <div class="status-box" id="status-box"></div>
+    <button class="btn-submit" id="btn-submit" onclick="enviar()">✦ Enviar Solicitação</button>
+    <div style="font-size:11px;color:var(--text3);text-align:center;line-height:1.6;">Ao enviar, a solicitação será registrada no sistema Safira AI.</div>
+  </div>
+</div>
+
+<script>
+const WEBHOOK = 'https://n8n-production-7b41.up.railway.app/webhook/safira-aportes';
+const CAT_NAMES = {'[COMB]':'⛽ Combustível','[ESTAC]':'🅿️ Estacionamento','[ALIM]':'🍽️ Alimentação','[MAT]':'📦 Materiais','[UBER]':'🚗 Uber/Taxi','[OUTROS]':'➕ Outros'};
+const CATS = ['[COMB]','[ESTAC]','[ALIM]','[MAT]','[UBER]','[OUTROS]'];
+const KEYMAP = {'[COMB]':'combustivel','[ESTAC]':'estacionamento','[ALIM]':'alimentacao','[MAT]':'materiais','[UBER]':'uber','[OUTROS]':'outros'};
+
+let tsValue = new Date().toISOString();
+function updateTS() {
+  const now = new Date();
+  tsValue = now.toISOString();
+  const fmt = now.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  document.getElementById('ts-display').textContent = fmt;
+  document.getElementById('timestamp-box').textContent = fmt;
+}
+updateTS(); setInterval(updateTS,30000);
+document.getElementById('dataUso').value = new Date().toISOString().split('T')[0];
+
+let tipoAtual = 'emergencial';
+function setTipo(tipo) {
+  tipoAtual = tipo;
+  document.querySelectorAll('.tipo-btn').forEach(b => b.classList.toggle('active', b.dataset.tipo === tipo));
+  ['emergencial','simples','composta','roteiro'].forEach(t => document.getElementById('sec-'+t).classList.toggle('hidden', t !== tipo));
+  updateSummary();
+}
+
+// ─── SIMPLES ───
+let catSimples = '';
+function selectCat(code, el) {
+  document.querySelectorAll('#sec-simples .cat-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  catSimples = code;
+  renderBlocos('s', [code], document.getElementById('s-blocos'), false);
+  updateSummary();
+}
+
+// ─── COMPOSTA ───
+let catsCompostas = [];
+function toggleCat(code, el) {
+  el.classList.toggle('active');
+  const cb = el.querySelector('.cb');
+  if (el.classList.contains('active')) { cb.textContent='✓'; if(!catsCompostas.includes(code)) catsCompostas.push(code); }
+  else { cb.textContent=''; catsCompostas = catsCompostas.filter(c=>c!==code); }
+  renderBlocos('c', catsCompostas, document.getElementById('c-blocos'), false);
+  updateSummary();
+}
+
+// ─── RENDER BLOCOS ───
+function renderBlocos(prefix, codes, container, isRoteiro) {
+  container.innerHTML = '';
+  codes.forEach(code => {
+    const key = code.replace(/[\[\]]/g,'');
+    const pid = prefix+'-'+key.toLowerCase();
+    const el = document.createElement('div');
+    el.className = 'dyn-section';
+    el.innerHTML = buildBlocoHTML(pid, code, isRoteiro);
+    container.appendChild(el);
+    bindBlocoEvents(el, pid, code, container, prefix, codes, isRoteiro);
+  });
+}
+
+function buildEstacSlotHTML(pid, n) {
+  return `
+  <div class="estac-slot" id="${pid}-slot${n}">
+    <div class="estac-slot-title">Estacionamento ${n}</div>
+    <div class="row">
+      <div class="field">
+        <label>Estado (UF)</label>
+        <select id="${pid}-uf${n}" onchange="onEstacUFChange('${pid}',${n})">
+          <option value="">Selecione UF...</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Shopping / Local</label>
+        <select id="${pid}-local${n}" onchange="onEstacShoppingChange('${pid}',${n})">
+          <option value="">Selecione UF primeiro...</option>
+        </select>
+      </div>
+    </div>
+    <div id="${pid}-outro-area${n}" class="hidden">
+      <div class="row">
+        <div class="field">
+          <label>Nome do local *</label>
+          <input type="text" id="${pid}-outro-nome${n}" placeholder="Ex: Estacionamento Rua das Flores">
+        </div>
+        <div class="field">
+          <label>Valor por hora (R$)</label>
+          <input type="number" id="${pid}-outro-vh${n}" placeholder="0.00" step="0.01" min="0" oninput="atualizarRefEstacSlot('${pid}',${n})">
+        </div>
+      </div>
+      <div class="hint-info" style="margin-top:4px">📋 Este local será registrado para análise e inclusão futura na planilha.</div>
+    </div>
+    <div class="row" style="margin-top:4px">
+      <div class="field"><label>Horas de uso</label><input type="number" id="${pid}-horas${n}" placeholder="0" min="0" step="0.5" oninput="atualizarRefEstacSlot('${pid}',${n})"></div>
+      <div class="field input-destaque"><label>💰 Valor Solicitado (R$) <span class="badge-preencher">PREENCHER</span></label><input type="number" id="${pid}-valor${n}" placeholder="0.00" step="0.01" min="0" oninput="calcEstacTotal('${pid}'); atualizarRefEstacSlot('${pid}',${n})"></div>
+    </div>
+    <div class="field"><label>Valor de referência</label><div class="ref-field" id="${pid}-ref${n}">— selecione o estado e o shopping / local</div></div>
+  </div>`;
+}
+
+function buildEstacHTML(pid, isRoteiro) {
+  const slots = isRoteiro ? [1,2,3,4] : [1];
+  const totalLine = isRoteiro ? `
+    <div class="total-roteiro" style="margin-top:4px">
+      <span>Total Estacionamentos</span>
+      <span id="${pid}-total" style="color:var(--accent2);font-size:15px;font-weight:700">R$ 0,00</span>
+    </div>` : '';
+  return `<div class="dyn-title">🅿️ Estacionamento</div>
+    ${slots.map(n => buildEstacSlotHTML(pid, n)).join('')}
+    ${totalLine}`;
+}
+
+function buildBlocoHTML(pid, code, isRoteiro) {
+  const label = CAT_NAMES[code];
+
+  if (code === '[COMB]') {
+    if (isRoteiro) {
+      // ROTEIRO: trajeto completo, sem retorno, sem CC
+      return `<div class="dyn-title">${label}</div>
+      <div class="trajeto-chain">
+        <div class="trajeto-item"><span class="trajeto-label">🔵 Origem</span><input type="text" id="${pid}-origem" placeholder="Ponto de partida"></div>
+        <div class="trajeto-item"><span class="trajeto-arrow">↓</span></div>
+        <div class="trajeto-item"><span class="trajeto-label">📍 Destino 1</span><input type="text" id="${pid}-dest1" placeholder="Opcional"></div>
+        <div class="trajeto-item"><span class="trajeto-arrow">↓</span></div>
+        <div class="trajeto-item"><span class="trajeto-label">📍 Destino 2</span><input type="text" id="${pid}-dest2" placeholder="Opcional"></div>
+        <div class="trajeto-item"><span class="trajeto-arrow">↓</span></div>
+        <div class="trajeto-item"><span class="trajeto-label">📍 Destino 3</span><input type="text" id="${pid}-dest3" placeholder="Opcional"></div>
+        <div class="trajeto-item"><span class="trajeto-arrow">↓</span></div>
+        <div class="trajeto-item"><span class="trajeto-label">📍 Destino 4</span><input type="text" id="${pid}-dest4" placeholder="Opcional"></div>
+        <div class="trajeto-item"><span class="trajeto-arrow">↓</span></div>
+        <div class="trajeto-item"><span class="trajeto-label">📍 Destino 5</span><input type="text" id="${pid}-dest5" placeholder="Opcional"></div>
+        <div class="trajeto-item"><span class="trajeto-arrow">↓</span></div>
+        <div class="trajeto-item"><span class="trajeto-label">📍 Destino 6</span><input type="text" id="${pid}-dest6" placeholder="Opcional"></div>
+        <div class="trajeto-item"><span class="trajeto-arrow">↓</span></div>
+        <div class="trajeto-item"><span class="trajeto-label">🏁 Final</span><input type="text" id="${pid}-final" placeholder="Destino final"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="field input-destaque">
+        <label>💰 Valor Solicitado (R$) * <span class="badge-preencher">PREENCHER</span></label>
+        <input type="number" id="${pid}-valor" placeholder="Informe o valor total de combustível" step="0.01" min="0">
+      </div>
+      <div class="field">
+        <label>Total KM do Roteiro (calculado)</label>
+        <input type="number" id="${pid}-km" placeholder="Informe o total de KM percorridos" min="0" oninput="calcCombRoteiro('${pid}')">
+      </div>
+      <div class="field">
+        <label>Valor de referência (km ÷ 12 × R$7,00)</label>
+        <div class="calc-field" id="${pid}-calc">R$ 0,00</div>
+      </div>`;
+    } else {
+      // SIMPLES/COMPOSTA: trajeto origem→destino
+      return `<div class="dyn-title">${label}</div>
+      <div class="row">
+        <div class="field"><label>Origem</label><input type="text" id="${pid}-origem" placeholder="Endereço de saída" oninput="calcComb('${pid}')"></div>
+        <div class="field"><label>Destino</label><input type="text" id="${pid}-destino" placeholder="Endereço de chegada" oninput="calcComb('${pid}')"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>KM informado</label><input type="number" id="${pid}-km" placeholder="0" min="0" oninput="calcComb('${pid}')"></div>
+        <div class="field"><label>Retorno?</label><select id="${pid}-retorno" onchange="calcComb('${pid}')"><option value="Nao">Não</option><option value="Sim">Sim (dobrar KM)</option></select></div>
+      </div>
+      <div class="field"><label>Centro de Custo</label><input type="text" id="${pid}-cc" placeholder="Ex: Loja SP 01"></div>
+      <div class="field"><label>Valor calculado (km ÷ 12 × R$7,00)</label><div class="calc-field" id="${pid}-calc">R$ 0,00</div></div>
+      <div class="field"><label>Valor solicitado (R$) *</label><input type="number" id="${pid}-valor" placeholder="0.00" step="0.01" min="0"></div>`;
+    }
+  }
+
+  if (code === '[ESTAC]') {
+    return buildEstacHTML(pid, isRoteiro);
+  }
+
+  if (code === '[ALIM]') return `<div class="dyn-title">${label}</div>
+    <div class="row3">
+      <div class="field"><label>Horário entrada</label><input type="time" id="${pid}-entrada" oninput="calcAlim('${pid}')"></div>
+      <div class="field"><label>Horário saída</label><input type="time" id="${pid}-saida" oninput="calcAlim('${pid}')"></div>
+      <div class="field"><label>Turno &gt;8h → R$25</label><div class="calc-field" id="${pid}-calc">—</div></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Valor solicitado (R$) *</label><input type="number" id="${pid}-valor" placeholder="0.00" step="0.01" min="0"></div>
+      <div class="field"><label>Centro de Custo</label><input type="text" id="${pid}-cc" placeholder="Ex: Loja SP 01"></div>
+    </div>`;
+
+  if (code === '[MAT]') return `<div class="dyn-title">${label}</div>
+    <div class="row">
+      <div class="field"><label>Valor solicitado (R$) *</label><input type="number" id="${pid}-valor" placeholder="0.00" step="0.01" min="0"></div>
+      <div class="field"><label>Centro de Custo</label><input type="text" id="${pid}-cc" placeholder="Ex: Loja SP 01"></div>
+    </div>
+    <div class="field"><label>Descrição dos materiais</label><input type="text" id="${pid}-descricao" placeholder="O que será adquirido?"></div>`;
+
+  if (code === '[UBER]') return `<div class="dyn-title">${label}</div>
+    <div class="row">
+      <div class="field"><label>Valor solicitado (R$) *</label><input type="number" id="${pid}-valor" placeholder="0.00" step="0.01" min="0"></div>
+      <div class="field"><label>Centro de Custo</label><input type="text" id="${pid}-cc" placeholder="Ex: Loja SP 01"></div>
+    </div>
+    <div class="field"><label>Trajeto</label><input type="text" id="${pid}-trajeto" placeholder="De → Para"></div>`;
+
+  // OUTROS
+  return `<div class="dyn-title">${label}</div>
+    <div class="row">
+      <div class="field"><label>Valor solicitado (R$) *</label><input type="number" id="${pid}-valor" placeholder="0.00" step="0.01" min="0"></div>
+      <div class="field"><label>Centro de Custo</label><input type="text" id="${pid}-cc" placeholder="Ex: Loja SP 01"></div>
+    </div>
+    <div class="field"><label>Descrição</label><input type="text" id="${pid}-descricao" placeholder="Descreva a necessidade"></div>`;
+}
+
+function bindBlocoEvents(el, pid, code, container, prefix, codes, isRoteiro) {
+  // Popular UF imediatamente ao criar bloco ESTAC
+  if (code === '[ESTAC]') {
+    const slots = isRoteiro ? [1,2,3,4] : [1];
+    slots.forEach(n => {
+      if (estacDB.length > 0) popularSelectUF(pid, n);
+    });
+  }
+  el.querySelectorAll('input,select').forEach(inp => {
+    inp.addEventListener('input', () => {
+      if (code === '[ESTAC]') {
+        const slots = isRoteiro ? [1,2,3,4] : [1];
+        slots.forEach(n => atualizarRefEstacSlot(pid, n));
+        calcEstacTotal(pid);
+      }
+      updateSummary();
+    });
+    inp.addEventListener('change', () => {
+      if (code === '[ESTAC]') {
+        const slots = isRoteiro ? [1,2,3,4] : [1];
+        slots.forEach(n => atualizarRefEstacSlot(pid, n));
+        calcEstacTotal(pid);
+      }
+      updateSummary();
+    });
+  });
+}
+
+// ─── CÁLCULOS ───
+function calcComb(pid) {
+  const km = parseFloat(document.getElementById(pid+'-km')?.value)||0;
+  const ret = document.getElementById(pid+'-retorno')?.value==='Sim';
+  const el = document.getElementById(pid+'-calc');
+  if (el) el.textContent = 'R$ '+(((ret?km*2:km)/12)*7).toFixed(2).replace('.',',');
+  updateSummary();
+}
+
+function calcCombRoteiro(pid) {
+  const km = parseFloat(document.getElementById(pid+'-km')?.value)||0;
+  const el = document.getElementById(pid+'-calc');
+  if (el) el.textContent = 'R$ '+((km/12)*7).toFixed(2).replace('.',',');
+  updateSummary();
+}
+
+function calcAlim(pid) {
+  const ent = document.getElementById(pid+'-entrada')?.value;
+  const sai = document.getElementById(pid+'-saida')?.value;
+  const el = document.getElementById(pid+'-calc');
+  if (!ent||!sai||!el) return;
+  const [eh,em]=ent.split(':').map(Number);
+  const [sh,sm]=sai.split(':').map(Number);
+  const h=(sh*60+sm-(eh*60+em))/60;
+  el.textContent = h>8?'✅ Turno >8h → R$ 25,00':`⏱ ${h.toFixed(1)}h — não elegível`;
+  const vEl = document.getElementById(pid+'-valor');
+  if (h>8&&vEl&&!vEl.value) vEl.value='25.00';
+  updateSummary();
+}
+
+function calcEstacTotal(pid) {
+  let total = 0;
+  [1,2,3,4].forEach(n => { total += parseFloat(document.getElementById(pid+'-valor'+n)?.value)||0; });
+  const el = document.getElementById(pid+'-total');
+  if (el) el.textContent = 'R$ '+total.toFixed(2).replace('.',',');
+  // Para simples/composta, o valor principal é o slot 1
+  const v1 = document.getElementById(pid+'-valor1');
+  const vMain = document.getElementById(pid+'-valor');
+  // não há pid+'-valor' no novo modelo — tudo é slot1
+  updateSummary();
+}
+
+// ─── ROTEIRO ───
+let roteiroState = {};
+
+function dateRange(start, end) {
+  const dates = [];
+  const cur = new Date(start+'T12:00:00');
+  const fin = new Date(end+'T12:00:00');
+  while (cur<=fin) { dates.push(cur.toISOString().split('T')[0]); cur.setDate(cur.getDate()+1); }
+  return dates;
+}
+function formatDateBR(iso) {
+  const [y,m,d]=iso.split('-');
+  const days=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  return `${days[new Date(iso+'T12:00:00').getDay()]}, ${d}/${m}/${y}`;
+}
+
+function gerarDias() {
+  const ini=document.getElementById('roteiro-inicio').value;
+  const fim=document.getElementById('roteiro-fim').value;
+  if(!ini||!fim||ini>fim) return;
+  const dates=dateRange(ini,fim);
+  if(dates.length>31){alert('Máximo de 31 dias por roteiro.');return;}
+  const newState={};
+  dates.forEach((d,i)=>{const key='dia-'+i;newState[key]=roteiroState[key]||{cats:[],data:d,collapsed:false};newState[key].data=d;});
+  roteiroState=newState;
+  renderRoteiro(dates);
+  document.getElementById('total-roteiro-box').classList.remove('hidden');
+  updateTotalRoteiro();
+  updateSummary();
+}
+
+function renderRoteiro(dates) {
+  const container=document.getElementById('roteiro-dias');
+  container.innerHTML='';
+  dates.forEach((data,i)=>{
+    const key='dia-'+i;
+    const state=roteiroState[key];
+    const div=document.createElement('div');
+    div.className='dia-block';
+    div.id='roteiro-block-'+i;
+    div.innerHTML=`
+      <div class="dia-header" onclick="toggleDia(${i})">
+        <div class="dia-header-left">
+          <span class="dia-num">DIA ${i+1}</span>
+          <span class="dia-date">${formatDateBR(data)}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span class="dia-total" id="dia-total-${i}">R$ 0,00</span>
+          <span class="chevron ${state.collapsed?'':'open'}" id="chevron-${i}">▼</span>
+        </div>
+      </div>
+      <div class="dia-body" id="dia-body-${i}" style="${state.collapsed?'display:none':''}">
+        <div class="field">
+          <label>Categorias do dia</label>
+          <div class="dia-cat-grid">
+            ${CATS.map(c=>`<div class="check-btn ${state.cats.includes(c)?'active':''}" onclick="toggleDiaCat(${i},'${c}',this)"><div class="cb">${state.cats.includes(c)?'✓':''}</div>${CAT_NAMES[c]}</div>`).join('')}
+          </div>
+        </div>
+        <div id="dia-blocos-${i}"></div>
+      </div>`;
+    container.appendChild(div);
+    if(state.cats.length>0) renderDiaBlocos(i,state.cats);
+  });
+}
+
+function toggleDia(i) {
+  const key='dia-'+i;
+  roteiroState[key].collapsed=!roteiroState[key].collapsed;
+  document.getElementById('dia-body-'+i).style.display=roteiroState[key].collapsed?'none':'';
+  document.getElementById('chevron-'+i).classList.toggle('open',!roteiroState[key].collapsed);
+}
+
+function toggleDiaCat(diaIdx,code,el) {
+  const key='dia-'+diaIdx;
+  el.classList.toggle('active');
+  const cb=el.querySelector('.cb');
+  if(el.classList.contains('active')){cb.textContent='✓';if(!roteiroState[key].cats.includes(code))roteiroState[key].cats.push(code);}
+  else{cb.textContent='';roteiroState[key].cats=roteiroState[key].cats.filter(c=>c!==code);}
+  renderDiaBlocos(diaIdx,roteiroState[key].cats);
+  updateDiaTotal(diaIdx);
+  updateTotalRoteiro();
+  updateSummary();
+}
+
+function renderDiaBlocos(diaIdx,cats) {
+  const container=document.getElementById('dia-blocos-'+diaIdx);
+  if(!container) return;
+  container.innerHTML='';
+  cats.forEach(code=>{
+    const key=code.replace(/[\[\]]/g,'');
+    const pid='r'+diaIdx+'-'+key.toLowerCase();
+    const el=document.createElement('div');
+    el.className='dyn-section';
+    el.id='r'+diaIdx+'-bloco-'+key;
+    el.innerHTML=buildBlocoHTML(pid,code,true);
+    container.appendChild(el);
+    // bind
+    // Popular UF selects para estacionamento — roteiro sempre 4 slots
+    if(code==='[ESTAC]') {
+      setTimeout(() => { [1,2,3,4].forEach(n => popularSelectUF(pid,n)); }, 0);
+    }
+    el.querySelectorAll('input,select').forEach(inp=>{
+      inp.addEventListener('input',()=>{
+        if(code==='[COMB]') calcCombRoteiro(pid);
+        if(code==='[ALIM]') calcAlim(pid);
+        if(code==='[ESTAC]') { calcEstacTotal(pid); [1,2,3,4].forEach(n => atualizarRefEstacSlot(pid, n)); }
+        updateDiaTotal(diaIdx);
+        updateTotalRoteiro();
+        updateSummary();
+      });
+      inp.addEventListener('change',()=>{
+        if(code==='[ESTAC]') [1,2,3,4].forEach(n => atualizarRefEstacSlot(pid, n));
+        updateDiaTotal(diaIdx);updateTotalRoteiro();updateSummary();
+      });
+    });
+  });
+}
+
+function getDiaTotal(diaIdx) {
+  const key='dia-'+diaIdx;
+  let total=0;
+  (roteiroState[key]?.cats||[]).forEach(code=>{
+    const pid='r'+diaIdx+'-'+code.replace(/[\[\]]/g,'').toLowerCase();
+    if(code==='[ESTAC]'){[1,2,3,4].forEach(n=>{total+=parseFloat(document.getElementById(pid+'-valor'+n)?.value)||0;});}
+    else{total+=parseFloat(document.getElementById(pid+'-valor')?.value)||0;}
+  });
+  return total;
+}
+function updateDiaTotal(i){const el=document.getElementById('dia-total-'+i);if(el)el.textContent='R$ '+getDiaTotal(i).toFixed(2).replace('.',',');}
+function updateTotalRoteiro(){let t=0;Object.keys(roteiroState).forEach((_,i)=>{t+=getDiaTotal(i);});document.getElementById('total-roteiro-val').textContent='R$ '+t.toFixed(2).replace('.',',');}
+
+// ─── UTILS ───
+function val(id){return(document.getElementById(id)?.value||'').trim();}
+
+function getCatPayload(pid,code,isRoteiro){
+  if(code==='[COMB]'){
+    if(isRoteiro){
+      const dests=[1,2,3,4,5,6].map(n=>val(pid+'-dest'+n)).filter(Boolean);
+      return{origem:val(pid+'-origem'),destinos:dests,final:val(pid+'-final'),km_total:parseFloat(val(pid+'-km'))||0,valor_solicitado:parseFloat(val(pid+'-valor'))||0};
+    }
+    return{origem:val(pid+'-origem'),destino:val(pid+'-destino'),km_informado:parseFloat(val(pid+'-km'))||0,retorno:val(pid+'-retorno'),valor_solicitado:parseFloat(val(pid+'-valor'))||0,cc:val(pid+'-cc')};
+  }
+  if(code==='[ESTAC]'){
+    const slotsNums = isRoteiro ? [1,2,3,4] : [1];
+    const slots = slotsNums.map(n => {
+      const localSel = val(pid+'-local'+n);
+      const isOutro = localSel === '__OUTRO__';
+      const nomeLocal = isOutro ? val(pid+'-outro-nome'+n) : localSel;
+      const vhManual = isOutro ? (parseFloat(val(pid+'-outro-vh'+n))||0) : null;
+      return {
+        local: nomeLocal,
+        uf: val(pid+'-uf'+n),
+        horas: parseFloat(val(pid+'-horas'+n))||0,
+        valor_solicitado: parseFloat(val(pid+'-valor'+n))||0,
+        outro: isOutro,
+        valor_hora_manual: vhManual
+      };
+    }).filter(s => s.local || s.valor_solicitado > 0);
+    return { slots };
+  }
+  if(code==='[ALIM]') return{horario_entrada:val(pid+'-entrada'),horario_saida:val(pid+'-saida'),valor_solicitado:parseFloat(val(pid+'-valor'))||0,cc:val(pid+'-cc')};
+  if(code==='[MAT]') return{descricao:val(pid+'-descricao'),valor_solicitado:parseFloat(val(pid+'-valor'))||0,cc:val(pid+'-cc')};
+  if(code==='[UBER]') return{trajeto:val(pid+'-trajeto'),valor_solicitado:parseFloat(val(pid+'-valor'))||0,cc:val(pid+'-cc')};
+  if(code==='[OUTROS]') return{descricao:val(pid+'-descricao'),valor_solicitado:parseFloat(val(pid+'-valor'))||0,cc:val(pid+'-cc')};
+}
+
+// ─── SUMMARY ───
+function updateSummary(){
+  const sol=val('solicitante')||'—', reg=val('regiao')||'—', dt=val('dataUso')||'—', cart=val('cartao')||'—';
+  let lines=[`👤 ${sol} · ${reg}`,`📅 ${dt} · ${cart}`,''];
+  if(tipoAtual==='emergencial'){lines.push(`🚨 ${val('emerg-demanda')||'—'}`);lines.push(`  R$ ${val('emerg-valor')||'—'}`);}
+  else if(tipoAtual==='simples'){if(!catSimples)lines.push('Selecione uma categoria.');else{const pid='s-'+catSimples.replace(/[\[\]]/g,'').toLowerCase();lines.push(CAT_NAMES[catSimples]);lines.push(`  R$ ${val(pid+'-valor')||'—'}`);}}
+  else if(tipoAtual==='composta'){if(!catsCompostas.length)lines.push('Selecione categorias.');else catsCompostas.forEach(c=>{const pid='c-'+c.replace(/[\[\]]/g,'').toLowerCase();const v=c==='[ESTAC]'?[1,2,3,4].reduce((s,n)=>s+(parseFloat(val(pid+'-valor'+n))||0),0).toFixed(2):val(pid+'-valor');lines.push(`${CAT_NAMES[c]}: R$ ${v||'—'}`);});}
+  else if(tipoAtual==='roteiro'){
+    const ini=val('roteiro-inicio'),fim=val('roteiro-fim');
+    if(!ini||!fim){lines.push('Defina o período do roteiro.');}
+    else{
+      lines.push(`🗺️ ${formatDateBR(ini)} → ${formatDateBR(fim)}`);lines.push('');
+      let totalGeral=0;
+      Object.entries(roteiroState).forEach(([key,s],i)=>{
+        const tot=getDiaTotal(i);totalGeral+=tot;
+        lines.push(`Dia ${i+1} — ${formatDateBR(s.data)}`);
+        if(!s.cats.length)lines.push('  Sem categorias');
+        else s.cats.forEach(c=>{const pid='r'+i+'-'+c.replace(/[\[\]]/g,'').toLowerCase();const v=c==='[ESTAC]'?[1,2,3,4].reduce((s,n)=>s+(parseFloat(val(pid+'-valor'+n))||0),0).toFixed(2):val(pid+'-valor');lines.push(`  ${CAT_NAMES[c]}: R$ ${v||'—'}`);});
+        lines.push(`  Subtotal: R$ ${tot.toFixed(2).replace('.',',')}`);lines.push('');
+      });
+      lines.push(`💰 Total: R$ ${totalGeral.toFixed(2).replace('.',',')}`);
+    }
+  }
+  const obs=val('observacoes');if(obs){lines.push('');lines.push(`💬 ${obs}`);}
+  const el=document.getElementById('summary-text');el.textContent=lines.join('\n');el.classList.add('filled');
+}
+
+document.querySelectorAll('input,select,textarea').forEach(el=>{el.addEventListener('input',updateSummary);el.addEventListener('change',updateSummary);});
+
+// ─── VALIDAÇÃO ───
+function validar(){
+  if(!val('solicitante'))return'Selecione o solicitante.';
+  if(!val('regiao'))return'Selecione a região.';
+  if(!val('dataUso'))return'Informe a data de uso.';
+  if(tipoAtual==='simples'&&!catSimples)return'Selecione uma categoria.';
+  if(tipoAtual==='simples'){const sfx='s-'+catSimples.replace(/[\[\]]/g,'').toLowerCase();if(!val(sfx+'-valor'))return'Informe o valor solicitado.';}
+  if(tipoAtual==='composta'&&!catsCompostas.length)return'Selecione ao menos uma categoria.';
+  if(tipoAtual==='composta'){for(const c of catsCompostas){if(c==='[ESTAC]')continue;const sfx='c-'+c.replace(/[\[\]]/g,'').toLowerCase();if(!val(sfx+'-valor'))return'Informe o valor para '+CAT_NAMES[c]+'.';}}
+  if(tipoAtual==='roteiro'){if(!val('roteiro-inicio')||!val('roteiro-fim'))return'Defina o período do roteiro.';if(!Object.keys(roteiroState).length)return'Gere os dias do roteiro.';}
+  if(tipoAtual==='emergencial'&&(!val('emerg-demanda')||!val('emerg-valor')))return'Informe a demanda e o valor emergencial.';
+  return null;
+}
+
+// ─── PAYLOAD ───
+function buildPayload(){
+  const dados_gerais={solicitante:val('solicitante'),regiao:val('regiao'),cartao:val('cartao'),data_uso:val('dataUso'),observacoes:val('observacoes')};
+  const payload={tipo:tipoAtual,timestamp:tsValue,dados_gerais};
+  if(tipoAtual==='simples'){payload.subtypes=[catSimples];payload[KEYMAP[catSimples]]=getCatPayload('s-'+catSimples.replace(/[\[\]]/g,'').toLowerCase(),catSimples,false);}
+  else if(tipoAtual==='composta'){payload.subtypes=catsCompostas;catsCompostas.forEach(c=>{payload[KEYMAP[c]]=getCatPayload('c-'+c.replace(/[\[\]]/g,'').toLowerCase(),c,false);});}
+  else if(tipoAtual==='roteiro'){payload.roteiro={inicio:val('roteiro-inicio'),fim:val('roteiro-fim'),total:Object.keys(roteiroState).reduce((_,k,i)=>_+getDiaTotal(i),0),dias:Object.entries(roteiroState).map(([key,s],i)=>{const d={dia:i+1,data:s.data,subtypes:s.cats,total_dia:getDiaTotal(i)};s.cats.forEach(c=>{d[KEYMAP[c]]=getCatPayload('r'+i+'-'+c.replace(/[\[\]]/g,'').toLowerCase(),c,true);});return d;})};}
+  else if(tipoAtual==='emergencial'){payload.emergencial={demanda:val('emerg-demanda'),valor_minimo:parseFloat(val('emerg-valor'))||0,cc:val('emerg-cc')};}
+  return payload;
+}
+
+// ─── ENVIO ───
+async function enviar(){
+  const erro=validar();
+  const statusEl=document.getElementById('status-box');
+  if(erro){statusEl.textContent='⚠️ '+erro;statusEl.className='status-box show error';return;}
+  const btn=document.getElementById('btn-submit');
+  btn.disabled=true;btn.textContent='⏳ Enviando...';statusEl.className='status-box';
+  try{
+    const resp=await fetch(WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(buildPayload())});
+    const data=await resp.json();
+    if(resp.ok){
+      const id = data.id ? ` · ID: ${data.id}` : '';
+      statusEl.textContent='✅ Solicitação enviada com sucesso!' + id;
+      statusEl.className='status-box show success';
+      btn.textContent='✓ Enviado';
+    }
+    else throw new Error(data.message||'Erro no servidor');
+  }catch(e){statusEl.textContent='❌ Erro: '+e.message;statusEl.className='status-box show error';btn.disabled=false;btn.textContent='✦ Enviar Solicitação';}
+}
+
+
+// ─── REGISTRO DE OUTROS LOCAIS ───
+const SHEETS_ID = '1yXUhLXlfJU1gu2f8i_QfyWeIHZJvZdlFFEWn0jDqA-0';
+
+async function registrarOutrosLocais(payload) {
+  // Coletar todos os slots "outro" do payload
+  const outros = [];
+  function coletarOutros(obj, contexto) {
+    if (!obj) return;
+    if (obj.slots) {
+      obj.slots.forEach(s => {
+        if (s.outro && s.local) {
+          outros.push({
+            data: new Date().toLocaleDateString('pt-BR'),
+            solicitante: payload.dados_gerais?.solicitante || '',
+            regiao: payload.dados_gerais?.regiao || '',
+            local: s.local,
+            uf: s.uf || '',
+            valor_hora_manual: s.valor_hora_manual || '',
+            contexto
+          });
+        }
+      });
+    }
+  }
+  // Verificar em todos os tipos
+  if (payload.estacionamento) coletarOutros(payload.estacionamento, payload.tipo);
+  if (payload.roteiro?.dias) {
+    payload.roteiro.dias.forEach(d => {
+      if (d.estacionamento) coletarOutros(d.estacionamento, `Roteiro Dia ${d.dia}`);
+    });
+  }
+
+  if (!outros.length) return;
+
+  // Enviar para webhook n8n que registra na aba Outros_Locais
+  try {
+    await fetch('https://n8n-production-7b41.up.railway.app/webhook/safira-outros-locais', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ outros, sheets_id: SHEETS_ID })
+    });
+  } catch(e) {
+    console.warn('Não foi possível registrar outros locais:', e);
+  }
+}
+
+// ─── POPULAR UF para simples e composta ───
+// Sobrescrever bindBlocoEvents para popular UF ao criar bloco ESTAC
+// ─── REFERÊNCIA DE ESTACIONAMENTO (dados embutidos) ───
+const ESTAC_DB = [
+  {nome:"Brasília Shopping",cidade:"Brasília",estado:"DF",valorHora:6.0,meiaDiaria:18.0,diaria:30.0},
+  {nome:"Iguatemi Brasília",cidade:"Brasília",estado:"DF",valorHora:7.0,meiaDiaria:20.0,diaria:35.0},
+  {nome:"ParkShopping Brasília",cidade:"Brasília",estado:"DF",valorHora:6.0,meiaDiaria:18.0,diaria:30.0},
+  {nome:"Conjunto Nacional Brasília",cidade:"Brasília",estado:"DF",valorHora:5.0,meiaDiaria:15.0,diaria:25.0},
+  {nome:"DF Plaza",cidade:"Brasília",estado:"DF",valorHora:5.0,meiaDiaria:15.0,diaria:25.0},
+  {nome:"Outlet Premium Brasília",cidade:"Brasília",estado:"DF",valorHora:4.0,meiaDiaria:12.0,diaria:20.0},
+  {nome:"Flamboyant Shopping",cidade:"Goiânia",estado:"GO",valorHora:5.0,meiaDiaria:15.0,diaria:25.0},
+  {nome:"Goiânia Shopping",cidade:"Goiânia",estado:"GO",valorHora:5.0,meiaDiaria:14.0,diaria:22.0},
+  {nome:"Shopping Estação Cuiabá",cidade:"Cuiabá",estado:"MT",valorHora:4.0,meiaDiaria:12.0,diaria:20.0},
+  {nome:"Pantanal Shopping",cidade:"Cuiabá",estado:"MT",valorHora:4.0,meiaDiaria:12.0,diaria:20.0},
+  {nome:"Shopping Campo Grande",cidade:"Campo Grande",estado:"MS",valorHora:4.0,meiaDiaria:12.0,diaria:20.0},
+  {nome:"Salvador Shopping",cidade:"Salvador",estado:"BA",valorHora:6.0,meiaDiaria:18.0,diaria:30.0},
+  {nome:"Shopping Barra",cidade:"Salvador",estado:"BA",valorHora:6.0,meiaDiaria:18.0,diaria:30.0},
+  {nome:"Shopping da Bahia",cidade:"Salvador",estado:"BA",valorHora:5.0,meiaDiaria:15.0,diaria:25.0},
+  {nome:"Parque Shopping Bahia",cidade:"Lauro de Freitas",estado:"BA",valorHora:5.0,meiaDiaria:14.0,diaria:22.0},
+  {nome:"Boulevard Feira de Santana",cidade:"Feira de Santana",estado:"BA",valorHora:4.0,meiaDiaria:12.0,diaria:20.0},
+  {nome:"Outlet Premium Salvador",cidade:"Salvador",estado:"BA",valorHora:4.0,meiaDiaria:12.0,diaria:18.0},
+  {nome:"RioMar Aracaju",cidade:"Aracaju",estado:"SE",valorHora:5.0,meiaDiaria:14.0,diaria:22.0},
+  {nome:"Parque Shopping Maceió",cidade:"Maceió",estado:"AL",valorHora:4.0,meiaDiaria:12.0,diaria:20.0},
+  {nome:"Shopping Maceió",cidade:"Maceió",estado:"AL",valorHora:4.0,meiaDiaria:12.0,diaria:20.0},
+  {nome:"RioMar Recife",cidade:"Recife",estado:"PE",valorHora:6.0,meiaDiaria:18.0,diaria:30.0},
+  {nome:"Shopping Recife",cidade:"Recife",estado:"PE",valorHora:6.0,meiaDiaria:17.0,diaria:28.0},
+  {nome:"Manaíra Shopping",cidade:"João Pessoa",estado:"PB",valorHora:4.0,meiaDiaria:12.0,diaria:20.0},
+  {nome:"Partage Campina Grande",cidade:"Campina Grande",estado:"PB",valorHora:3.5,meiaDiaria:10.0,diaria:18.0},
+  {nome:"RioMar Fortaleza",cidade:"Fortaleza",estado:"CE",valorHora:5.0,meiaDiaria:15.0,diaria:25.0},
+  {nome:"Iguatemi Bosque Fortaleza",cidade:"Fortaleza",estado:"CE",valorHora:6.0,meiaDiaria:17.0,diaria:28.0},
+  {nome:"Manauara Shopping",cidade:"Manaus",estado:"AM",valorHora:5.0,meiaDiaria:14.0,diaria:22.0},
+  {nome:"Amazonas Shopping",cidade:"Manaus",estado:"AM",valorHora:4.0,meiaDiaria:12.0,diaria:20.0},
+  {nome:"Boulevard Shopping Belém",cidade:"Belém",estado:"PA",valorHora:5.0,meiaDiaria:14.0,diaria:22.0},
+  {nome:"Bosque Grão-Pará",cidade:"Belém",estado:"PA",valorHora:5.0,meiaDiaria:14.0,diaria:22.0},
+  {nome:"Partage Marabá",cidade:"Marabá",estado:"PA",valorHora:3.5,meiaDiaria:10.0,diaria:18.0},
+  {nome:"Rio Poty Shopping",cidade:"Teresina",estado:"PI",valorHora:3.5,meiaDiaria:10.0,diaria:18.0},
+  {nome:"Porto Velho Shopping",cidade:"Porto Velho",estado:"RO",valorHora:4.0,meiaDiaria:12.0,diaria:20.0},
+  {nome:"Beiramar Shopping",cidade:"Florianópolis",estado:"SC",valorHora:6.0,meiaDiaria:18.0,diaria:30.0},
+  {nome:"Continente Shopping",cidade:"São José",estado:"SC",valorHora:5.0,meiaDiaria:15.0,diaria:25.0},
+  {nome:"Garten Shopping",cidade:"Joinville",estado:"SC",valorHora:5.0,meiaDiaria:14.0,diaria:22.0},
+  {nome:"Neumarkt Shopping",cidade:"Blumenau",estado:"SC",valorHora:4.0,meiaDiaria:12.0,diaria:20.0},
+  {nome:"Nações Shopping",cidade:"Criciúma",estado:"SC",valorHora:4.0,meiaDiaria:12.0,diaria:20.0},
+  {nome:"Balneário Shopping",cidade:"Balneário Camboriú",estado:"SC",valorHora:5.0,meiaDiaria:15.0,diaria:25.0},
+  {nome:"Fashion Outlet Santa Catarina",cidade:"São José",estado:"SC",valorHora:4.0,meiaDiaria:12.0,diaria:20.0},
+  {nome:"City Center Outlet Premium",cidade:"Palhoça",estado:"SC",valorHora:4.0,meiaDiaria:12.0,diaria:18.0},
+  {nome:"Goiabeiras Shopping",cidade:"Cuiabá",estado:"MT",valorHora:4.0,meiaDiaria:12.0,diaria:20.0},
+  {nome:"Pátio Batel",cidade:"Curitiba",estado:"PR",valorHora:7.0,meiaDiaria:20.0,diaria:35.0},
+  {nome:"ParkShopping Barigüi",cidade:"Curitiba",estado:"PR",valorHora:6.0,meiaDiaria:18.0,diaria:30.0},
+  {nome:"Shopping Mueller Curitiba",cidade:"Curitiba",estado:"PR",valorHora:6.0,meiaDiaria:17.0,diaria:28.0},
+  {nome:"Catuaí Londrina",cidade:"Londrina",estado:"PR",valorHora:5.0,meiaDiaria:14.0,diaria:22.0},
+  {nome:"Catuaí Maringá",cidade:"Maringá",estado:"PR",valorHora:5.0,meiaDiaria:14.0,diaria:22.0},
+  {nome:"Maringá Park",cidade:"Maringá",estado:"PR",valorHora:4.0,meiaDiaria:12.0,diaria:20.0},
+  {nome:"Shopping Cataratas",cidade:"Foz do Iguaçu",estado:"PR",valorHora:4.0,meiaDiaria:12.0,diaria:20.0},
+  {nome:"Cascavel JL Shopping",cidade:"Cascavel",estado:"PR",valorHora:4.0,meiaDiaria:12.0,diaria:20.0},
+  {nome:"Iguatemi Porto Alegre",cidade:"Porto Alegre",estado:"RS",valorHora:7.0,meiaDiaria:20.0,diaria:35.0},
+  {nome:"BarraShoppingSul",cidade:"Porto Alegre",estado:"RS",valorHora:6.0,meiaDiaria:18.0,diaria:30.0},
+  {nome:"Praia de Belas",cidade:"Porto Alegre",estado:"RS",valorHora:6.0,meiaDiaria:17.0,diaria:28.0},
+  {nome:"ParkShopping Canoas",cidade:"Canoas",estado:"RS",valorHora:5.0,meiaDiaria:14.0,diaria:22.0},
+  {nome:"Bourbon Country",cidade:"Porto Alegre",estado:"RS",valorHora:5.0,meiaDiaria:15.0,diaria:25.0},
+  {nome:"Villagio Caxias",cidade:"Caxias do Sul",estado:"RS",valorHora:5.0,meiaDiaria:14.0,diaria:22.0},
+  {nome:"Outlet Novo Hamburgo",cidade:"Novo Hamburgo",estado:"RS",valorHora:4.0,meiaDiaria:12.0,diaria:18.0},
+  {nome:"BH Shopping",cidade:"Belo Horizonte",estado:"MG",valorHora:7.0,meiaDiaria:20.0,diaria:35.0},
+  {nome:"DiamondMall",cidade:"Belo Horizonte",estado:"MG",valorHora:7.0,meiaDiaria:20.0,diaria:35.0},
+  {nome:"Boulevard Shopping BH",cidade:"Belo Horizonte",estado:"MG",valorHora:6.0,meiaDiaria:17.0,diaria:28.0},
+  {nome:"Pátio Savassi",cidade:"Belo Horizonte",estado:"MG",valorHora:6.0,meiaDiaria:18.0,diaria:30.0},
+  {nome:"Uberlândia Shopping",cidade:"Uberlândia",estado:"MG",valorHora:5.0,meiaDiaria:14.0,diaria:22.0},
+  {nome:"Independência Shopping",cidade:"Belo Horizonte",estado:"MG",valorHora:5.0,meiaDiaria:14.0,diaria:22.0},
+  {nome:"Iguatemi São Paulo",cidade:"São Paulo",estado:"SP",valorHora:10.0,meiaDiaria:28.0,diaria:50.0},
+  {nome:"Iguatemi JK",cidade:"São Paulo",estado:"SP",valorHora:10.0,meiaDiaria:28.0,diaria:50.0},
+  {nome:"Morumbi Shopping",cidade:"São Paulo",estado:"SP",valorHora:9.0,meiaDiaria:25.0,diaria:45.0},
+  {nome:"Shopping Villa-Lobos",cidade:"São Paulo",estado:"SP",valorHora:8.0,meiaDiaria:22.0,diaria:40.0},
+  {nome:"Shopping Higienópolis",cidade:"São Paulo",estado:"SP",valorHora:9.0,meiaDiaria:25.0,diaria:45.0},
+  {nome:"Shopping Eldorado",cidade:"São Paulo",estado:"SP",valorHora:8.0,meiaDiaria:22.0,diaria:40.0},
+  {nome:"Cidade Jardim",cidade:"São Paulo",estado:"SP",valorHora:12.0,meiaDiaria:35.0,diaria:60.0},
+  {nome:"Pátio Paulista",cidade:"São Paulo",estado:"SP",valorHora:8.0,meiaDiaria:22.0,diaria:40.0},
+  {nome:"Shopping Center Norte",cidade:"São Paulo",estado:"SP",valorHora:7.0,meiaDiaria:20.0,diaria:35.0},
+  {nome:"Plaza Sul",cidade:"São Paulo",estado:"SP",valorHora:7.0,meiaDiaria:20.0,diaria:35.0},
+  {nome:"Jardim Sul",cidade:"São Paulo",estado:"SP",valorHora:7.0,meiaDiaria:20.0,diaria:35.0},
+  {nome:"Mooca Plaza",cidade:"São Paulo",estado:"SP",valorHora:7.0,meiaDiaria:19.0,diaria:32.0},
+  {nome:"Shopping Metrô Santa Cruz",cidade:"São Paulo",estado:"SP",valorHora:7.0,meiaDiaria:19.0,diaria:32.0},
+  {nome:"Cidade São Paulo",cidade:"São Paulo",estado:"SP",valorHora:8.0,meiaDiaria:22.0,diaria:40.0},
+  {nome:"Golden Square",cidade:"São Bernardo do Campo",estado:"SP",valorHora:6.0,meiaDiaria:17.0,diaria:28.0},
+  {nome:"Tamboré Shopping",cidade:"Santana de Parnaíba",estado:"SP",valorHora:6.0,meiaDiaria:17.0,diaria:28.0},
+  {nome:"Iguatemi Campinas",cidade:"Campinas",estado:"SP",valorHora:8.0,meiaDiaria:22.0,diaria:40.0},
+  {nome:"Galleria Shopping",cidade:"Campinas",estado:"SP",valorHora:7.0,meiaDiaria:19.0,diaria:32.0},
+  {nome:"Parque Dom Pedro",cidade:"Campinas",estado:"SP",valorHora:7.0,meiaDiaria:19.0,diaria:32.0},
+  {nome:"Outlet Premium Grande São Paulo",cidade:"Itupeva",estado:"SP",valorHora:5.0,meiaDiaria:14.0,diaria:22.0},
+  {nome:"Catarina Fashion Outlet",cidade:"São Roque",estado:"SP",valorHora:5.0,meiaDiaria:14.0,diaria:22.0},
+  {nome:"CenterVale Shopping",cidade:"São José dos Campos",estado:"SP",valorHora:6.0,meiaDiaria:17.0,diaria:28.0},
+  {nome:"Shopping Piracicaba",cidade:"Piracicaba",estado:"SP",valorHora:5.0,meiaDiaria:14.0,diaria:22.0},
+  {nome:"Shopping Sorocaba",cidade:"Sorocaba",estado:"SP",valorHora:5.0,meiaDiaria:14.0,diaria:22.0},
+  {nome:"Pruden Shopping",cidade:"Presidente Prudente",estado:"SP",valorHora:4.0,meiaDiaria:12.0,diaria:20.0},
+  {nome:"Iguatemi Ribeirão Preto",cidade:"Ribeirão Preto",estado:"SP",valorHora:7.0,meiaDiaria:19.0,diaria:32.0},
+  {nome:"Ribeirão Shopping",cidade:"Ribeirão Preto",estado:"SP",valorHora:6.0,meiaDiaria:17.0,diaria:28.0},
+  {nome:"Iguatemi São José do Rio Preto",cidade:"São José do Rio Preto",estado:"SP",valorHora:6.0,meiaDiaria:17.0,diaria:28.0},
+  {nome:"Franca Shopping",cidade:"Franca",estado:"SP",valorHora:4.0,meiaDiaria:12.0,diaria:20.0},
+  {nome:"Bauru Shopping",cidade:"Bauru",estado:"SP",valorHora:4.0,meiaDiaria:12.0,diaria:20.0},
+];
+let estacDB = ESTAC_DB;
+
+async function carregarRefEstac() {
+  // Dados já embutidos — nenhuma chamada de rede necessária
+  console.log('Ref Estac pronta:', estacDB.length, 'shoppings');
+}
+
+function getUFsDisponiveis() {
+  const ufs = [...new Set(estacDB.map(r => r.estado))].sort();
+  return ufs;
+}
+
+function getShoppingsPorUF(uf) {
+  return estacDB.filter(r => r.estado === uf).map(r => r.nome).sort();
+}
+
+function popularSelectUF(pid, slotNum) {
+  const sel = document.getElementById(pid+'-uf'+slotNum);
+  if (!sel) return;
+  const ufs = getUFsDisponiveis();
+  sel.innerHTML = '<option value="">Selecione UF...</option>' + ufs.map(u => `<option value="${u}">${u}</option>`).join('');
+}
+
+function onEstacUFChange(pid, slotNum) {
+  const uf = document.getElementById(pid+'-uf'+slotNum)?.value;
+  const selShop = document.getElementById(pid+'-local'+slotNum);
+  const refEl = document.getElementById(pid+'-ref'+slotNum);
+  const outraArea = document.getElementById(pid+'-outro-area'+slotNum);
+  if (!selShop) return;
+  if (outraArea) outraArea.classList.add('hidden');
+  if (!uf) {
+    selShop.innerHTML = '<option value="">Selecione UF primeiro...</option>';
+    if (refEl) refEl.textContent = '— selecione o estado e o shopping / local';
+    return;
+  }
+  const shoppings = getShoppingsPorUF(uf);
+  selShop.innerHTML = '<option value="">Selecione o shopping / local...</option>'
+    + shoppings.map(s => `<option value="${s}">${s}</option>`).join('')
+    + '<option value="__OUTRO__">➕ Outro (não listado)</option>';
+  if (refEl) refEl.textContent = '— selecione o shopping / local';
+}
+
+function onEstacShoppingChange(pid, slotNum) {
+  const val = document.getElementById(pid+'-local'+slotNum)?.value;
+  const outraArea = document.getElementById(pid+'-outro-area'+slotNum);
+  const refEl = document.getElementById(pid+'-ref'+slotNum);
+  if (outraArea) {
+    if (val === '__OUTRO__') {
+      outraArea.classList.remove('hidden');
+      if (refEl) refEl.textContent = '— preencha o nome e valor/hora do local';
+    } else {
+      outraArea.classList.add('hidden');
+    }
+  }
+  atualizarRefEstacSlot(pid, slotNum);
+  calcEstacTotal(pid);
+  updateSummary();
+}
+
+function popularTodosSelects() {
+  // Chamar para todos os selects de UF já renderizados na página
+  document.querySelectorAll('[id$="-uf1"],[id$="-uf2"],[id$="-uf3"],[id$="-uf4"]').forEach(sel => {
+    const id = sel.id; // ex: r0-estacionamento-uf1
+    const match = id.match(/^(.+)-uf(\d)$/);
+    if (match) popularSelectUF(match[1], parseInt(match[2]));
+  });
+}
+
+function buscarRefEstac(nomeDigitado) {
+  if (!nomeDigitado || nomeDigitado.length < 2) return null;
+  // Busca exata primeiro (vem de select)
+  const exato = estacDB.find(r => r.nome === nomeDigitado);
+  if (exato) return exato;
+  // Fallback: busca parcial
+  const query = nomeDigitado.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  return estacDB.find(r => {
+    const nome = r.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    return nome.includes(query) || query.includes(nome.substring(0,8));
+  });
+}
+
+function atualizarRefEstacSlot(pid, slotNum) {
+  const localSel = document.getElementById(pid+'-local'+slotNum)?.value || '';
+  const horas = parseFloat(document.getElementById(pid+'-horas'+slotNum)?.value) || 0;
+  const refEl = document.getElementById(pid+'-ref'+slotNum);
+  if (!refEl) return;
+
+  // Modo "Outro" — usar valor/hora manual
+  if (localSel === '__OUTRO__') {
+    const vhManual = parseFloat(document.getElementById(pid+'-outro-vh'+slotNum)?.value) || 0;
+    const nomeManual = document.getElementById(pid+'-outro-nome'+slotNum)?.value || '';
+    if (!vhManual) { refEl.textContent = '— informe o valor por hora do local'; refEl.style.color='var(--text3)'; return; }
+    const valorRef = horas > 0 ? vhManual * horas : 0;
+    refEl.textContent = horas > 0
+      ? `${horas}h × R$ ${vhManual.toFixed(2).replace('.',',')} = R$ ${valorRef.toFixed(2).replace('.',',')}`
+      : `R$/h informado: R$ ${vhManual.toFixed(2).replace('.',',')}`;
+    refEl.style.color = 'var(--yellow)';
+    return;
+  }
+
+  const ref = buscarRefEstac(localSel);
+  if (!ref) {
+    refEl.textContent = localSel.length >= 3 ? '— local não encontrado na base' : '— selecione o estado e o shopping / local';
+    refEl.style.color = 'var(--text3)';
+    return;
+  }
+
+  let valorRef = 0, descricao = '';
+  if (horas > 5) {
+    valorRef = ref.diaria;
+    descricao = `Diária completa (>5h) · R$ ${ref.diaria.toFixed(2).replace('.',',')}`;
+  } else if (horas > 0) {
+    valorRef = ref.valorHora * horas;
+    descricao = `${horas}h × R$ ${ref.valorHora.toFixed(2).replace('.',',')} = R$ ${valorRef.toFixed(2).replace('.',',')}`;
+  } else {
+    descricao = `R$/h: R$ ${ref.valorHora.toFixed(2).replace('.',',')} · Diária: R$ ${ref.diaria.toFixed(2).replace('.',',')}`;
+  }
+
+  const valorSolic = parseFloat(document.getElementById(pid+'-valor'+slotNum)?.value) || 0;
+  if (valorSolic > 0 && valorRef > 0) {
+    const pct = ((valorSolic - valorRef) / valorRef * 100);
+    if (pct > 20) { descricao += ` ⚠️ ${pct.toFixed(0)}% acima da referência`; refEl.style.color='var(--red)'; }
+    else { refEl.style.color='var(--yellow)'; }
+  } else { refEl.style.color='var(--yellow)'; }
+
+  refEl.textContent = descricao;
+}
+
+// Dados já carregados — popular selects ao iniciar
+carregarRefEstac().then(() => { popularTodosSelects(); });
+
+</script>
+</body>
+</html>
